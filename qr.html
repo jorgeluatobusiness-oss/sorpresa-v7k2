@@ -1,0 +1,16 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>QR del regalo</title>
+<style>body{margin:0;min-height:100vh;display:grid;place-items:center;background:#1a0812;color:#fbeee6;font:16px system-ui,sans-serif;text-align:center}
+.card{background:#fff;color:#3b1424;padding:28px 26px 22px;border-radius:18px}#qr{display:inline-block;padding:10px;background:#fff}
+p{margin:12px 0 0;font-size:14px}a{color:#e9c37d}</style></head>
+<body><div><div class="card"><div id="qr"></div><p>Escanéame 💝</p></div>
+<p>Mantén presionado el QR para guardarlo, o haz captura de pantalla.</p>
+<p id="u"></p></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script>
+const url = location.href.replace(/qr\.html.*$/, "");
+document.getElementById("u").innerHTML = '<a href="' + url + '">' + url + '</a>';
+new QRCode(document.getElementById("qr"), {text: url, width: 260, height: 260, correctLevel: QRCode.CorrectLevel.H});
+setTimeout(() => { const c = document.querySelector("#qr canvas"); if (c) { const i = document.querySelector("#qr img"); i.src = c.toDataURL(); i.style.display = "block"; c.style.display = "none"; } }, 300);
+</script></body></html>
