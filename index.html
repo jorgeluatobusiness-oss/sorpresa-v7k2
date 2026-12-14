@@ -130,6 +130,10 @@ h2{font-family:"Cormorant Garamond",serif;font-weight:600;font-size:clamp(30px,8
 .again{margin-top:26px;padding:13px 26px;min-height:48px;border-radius:999px;border:1px solid rgba(242,181,196,.45);color:var(--cream);font-size:15px}
 .note{font-size:13px;color:var(--mut);opacity:.6;padding:0 0 30px;text-align:center}
 #fx{position:fixed;inset:0;pointer-events:none;z-index:20}
+#snd{position:fixed;top:max(14px,env(safe-area-inset-top));right:14px;z-index:30;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;
+  background:rgba(26,8,18,.55);border:1px solid rgba(242,181,196,.3);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+#snd svg{width:20px;height:20px}
+#snd .off{display:none}#snd.muted .on{display:none}#snd.muted .off{display:block}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -217,6 +221,10 @@ h2{font-family:"Cormorant Garamond",serif;font-weight:600;font-size:clamp(30px,8
 </main>
 
 <canvas id="fx"></canvas>
+<button id="snd" aria-label="Sonido activado (toca para silenciar)">
+  <svg class="on" viewBox="0 0 24 24" fill="none" stroke="#f2b5c4" stroke-width="2" stroke-linecap="round"><path d="M4 9v6h4l5 4V5L8 9z" fill="#f2b5c4"/><path d="M16 9a4 4 0 0 1 0 6M18.5 6.5a7.5 7.5 0 0 1 0 11"/></svg>
+  <svg class="off" viewBox="0 0 24 24" fill="none" stroke="#c9a3b2" stroke-width="2" stroke-linecap="round"><path d="M4 9v6h4l5 4V5L8 9z" fill="#c9a3b2"/><path d="M17 9l5 6M22 9l-5 6"/></svg>
+</button>
 
 <script>
 {
@@ -293,6 +301,54 @@ $("dots").innerHTML = list.map((_, i) => `<i class="${i ? "" : "on"}"></i>`).joi
 const pols = [list[2 % list.length], list[1 % list.length], C.fotoFinal || list[0]];
 $("stack").innerHTML = pols.map((src, k) => `<figure class="pol"><div class="pic">${media(src, k)}</div>${k===2?`<figcaption>${esc(C.el)} &amp; ${esc(C.corto)}</figcaption>`:""}</figure>`).join("");
 
+/* ---------- Sonidos (generados en el navegador, sin archivos) ---------- */
+let AC = null, muted = false, master = null;
+function ac() {
+  if (!AC) { try { AC = new (window.AudioContext || window.webkitAudioContext)(); master = AC.createGain(); master.gain.value = .55; master.connect(AC.destination); } catch (e) { return null; } }
+  if (AC.state === "suspended") AC.resume();
+  return AC;
+}
+function bell(f, t = 0, dur = 1.6, vol = .22) {
+  const a = ac(); if (!a || muted) return;
+  const t0 = a.currentTime + t;
+  [[1, 1], [2.01, .35], [3.02, .12]].forEach(([m, g]) => {
+    const o = a.createOscillator(), v = a.createGain();
+    o.type = "sine"; o.frequency.value = f * m;
+    v.gain.setValueAtTime(0, t0); v.gain.linearRampToValueAtTime(vol * g, t0 + .012); v.gain.exponentialRampToValueAtTime(.0001, t0 + dur / m);
+    o.connect(v); v.connect(master); o.start(t0); o.stop(t0 + dur);
+  });
+}
+function noise(t = 0, dur = .3, fq = 2500, vol = .12, type = "bandpass") {
+  const a = ac(); if (!a || muted) return;
+  const t0 = a.currentTime + t, len = Math.floor(a.sampleRate * dur), b = a.createBuffer(1, len, a.sampleRate), d = b.getChannelData(0);
+  for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / len);
+  const src = a.createBufferSource(), fl = a.createBiquadFilter(), v = a.createGain();
+  src.buffer = b; fl.type = type; fl.frequency.value = fq; v.gain.value = vol;
+  src.connect(fl); fl.connect(v); v.connect(master); src.start(t0);
+}
+function pop(t = 0) {
+  const a = ac(); if (!a || muted) return;
+  const t0 = a.currentTime + t, o = a.createOscillator(), v = a.createGain();
+  o.frequency.setValueAtTime(320, t0); o.frequency.exponentialRampToValueAtTime(70, t0 + .12);
+  v.gain.setValueAtTime(.35, t0); v.gain.exponentialRampToValueAtTime(.0001, t0 + .16);
+  o.connect(v); v.connect(master); o.start(t0); o.stop(t0 + .2);
+}
+const NOTES = [523.25, 587.33, 659.25, 783.99, 880, 1046.5, 1174.7];
+const sfx = {
+  candle: i => { noise(0, .22, 3200, .1); bell(NOTES[i % NOTES.length], .05, 1.8, .22); },
+  magic: () => { [523.25, 659.25, 783.99, 1046.5, 1318.5, 1568].forEach((f, i) => bell(f, i * .09, 2.2, .16)); noise(.1, 1.1, 6000, .05, "highpass"); },
+  paper: () => { noise(0, .45, 900, .22, "lowpass"); pop(.35); bell(1046.5, .55, 2, .18); },
+  letter: () => [783.99, 1046.5, 1318.5].forEach((f, i) => bell(f, i * .12, 2, .14)),
+  ting: () => bell(1567.98, 0, 1, .07),
+  tick: () => bell(1318.5, 0, .4, .06),
+  back: () => [1046.5, 783.99, 659.25, 523.25].forEach((f, i) => bell(f, i * .1, 1.4, .14))
+};
+$("snd").addEventListener("click", () => {
+  muted = !muted; $("snd").classList.toggle("muted", muted);
+  $("snd").setAttribute("aria-label", muted ? "Sonido silenciado (toca para activar)" : "Sonido activado (toca para silenciar)");
+  if (!muted) sfx.tick();
+});
+
 /* Velas sobre el pastel */
 $("cands").innerHTML = Array.from({length: N}, (_, i) => {
   const x = 62 + i * (96 / (N - 1));
@@ -305,6 +361,7 @@ $("heart").addEventListener("click", e => {
   cands[taps].classList.add("on");
   taps++;
   $("intro").style.setProperty("--g", (taps / N * .42).toFixed(2));
+  sfx.candle(taps - 1);
   $("msg").textContent = C.frases[taps];
   for (let i = 0; i < 8; i++) {
     const s = document.createElement("i"); s.className = "spark";
@@ -318,7 +375,7 @@ $("heart").addEventListener("click", e => {
 function openPage() {
   $("intro").classList.add("out");
   $("page").removeAttribute("aria-hidden");
-  burst(180);
+  burst(180); sfx.magic();
   document.querySelectorAll(".reveal").forEach(el => io.observe(el));
 }
 const io = new IntersectionObserver(es => es.forEach(e => e.isIntersecting && e.target.classList.add("in")), {threshold: .12});
@@ -335,8 +392,8 @@ function go(n) {
 go(0);
 let sx = 0;
 $("hero").addEventListener("touchstart", e => sx = e.touches[0].clientX, {passive: true});
-$("hero").addEventListener("touchend", e => { const d = e.changedTouches[0].clientX - sx; if (Math.abs(d) > 40) go(cur + (d < 0 ? 1 : -1)); });
-$("hero").addEventListener("click", e => go(cur + (e.clientX > innerWidth / 2 ? 1 : -1)));
+$("hero").addEventListener("touchend", e => { const d = e.changedTouches[0].clientX - sx; if (Math.abs(d) > 40) { sfx.tick(); go(cur + (d < 0 ? 1 : -1)); } });
+$("hero").addEventListener("click", e => { sfx.tick(); go(cur + (e.clientX > innerWidth / 2 ? 1 : -1)); });
 
 /* Contador de tiempo juntos */
 const start = new Date(C.juntosDesde + "T00:00:00");
@@ -352,14 +409,16 @@ $("env").addEventListener("click", () => {
   if ($("env").classList.contains("open")) return;
   $("env").classList.add("open");
   $("envHint").textContent = "Sigue bajando ↓";
+  sfx.paper();
   setTimeout(() => {
-    $("letter").classList.add("show"); burst(110, .55);
-    [...$("paper").querySelectorAll("p")].forEach((p, i) => setTimeout(() => p.classList.add("in"), 500 + i * 650));
+    $("letter").classList.add("show"); burst(110, .55); sfx.letter();
+    [...$("paper").querySelectorAll("p")].forEach((p, i) => setTimeout(() => { p.classList.add("in"); sfx.ting(); }, 500 + i * 650));
   }, 900);
 });
 
 /* Repetir */
 $("again").addEventListener("click", () => {
+  sfx.back();
   taps = 0; cands.forEach(c => c.classList.remove("on"));
   $("msg").textContent = C.frases[0]; $("intro").style.setProperty("--g", 0);
   $("env").classList.remove("open"); $("letter").classList.remove("show");
