@@ -49,13 +49,13 @@ main{max-width:560px;margin:0 auto}
 .hero{position:relative;height:min(88vh,760px);overflow:hidden}
 .slide{position:absolute;inset:0;opacity:0;transition:opacity 1.4s}
 .slide.on{opacity:1}
-.slide>*{width:100%;height:100%;object-fit:cover;display:block}
+.slide>*{width:100%;height:100%;object-fit:cover;object-position:50% 30%;display:block}
 .slide.on>*{animation:kb 7s ease-out forwards}
 @keyframes kb{from{transform:scale(1.12)}to{transform:scale(1)}}
 .hero::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(26,8,18,.55) 0,transparent 28%,transparent 50%,var(--bg) 97%);pointer-events:none}
 .hcap{position:absolute;left:0;right:0;bottom:34px;z-index:2;text-align:center;padding:0 22px}
 .hcap h1{font-family:"Cormorant Garamond",serif;font-weight:600;font-size:clamp(32px,8.6vw,44px);line-height:1.08;text-wrap:balance}
-.hcap .script{font-size:clamp(46px,13vw,64px);color:var(--rose);line-height:1.1;display:block}
+.hcap .script{font-size:clamp(42px,12vw,60px);color:var(--rose);line-height:1.1;display:block}
 .date{position:absolute;top:22px;left:0;right:0;z-index:2;text-align:center;font-family:"Cormorant Garamond",serif;font-style:italic;font-size:18px;color:var(--cream)}
 .dots{position:absolute;bottom:14px;left:0;right:0;z-index:2;display:flex;justify-content:center;gap:7px}
 .dots i{width:6px;height:6px;border-radius:3px;background:var(--cream);opacity:.4;transition:.4s}
@@ -80,6 +80,7 @@ h2{font-family:"Cormorant Garamond",serif;font-weight:600;font-size:clamp(30px,8
 .tl li:last-child::before{background:var(--rose);border-color:var(--rose)}
 .tl time{font-size:14px;color:var(--gold);letter-spacing:.02em}
 .tl b{display:block;font-family:"Cormorant Garamond",serif;font-size:25px;font-weight:600;line-height:1.2}
+.tlpic{display:block;width:100%;aspect-ratio:1;object-fit:cover;object-position:50% 35%;border-radius:14px;margin:10px 0 8px;box-shadow:0 12px 30px rgba(0,0,0,.4)}
 .tl p{font-size:15px;color:var(--mut)}
 .player{margin-top:26px;border-radius:24px;padding:22px 18px 18px;background:linear-gradient(160deg,#4a1530,#2a0b1b);box-shadow:0 24px 60px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.08)}
 .disc-row{display:flex;align-items:center;gap:16px;text-align:left}
@@ -93,7 +94,7 @@ h2{font-family:"Cormorant Garamond",serif;font-weight:600;font-size:clamp(30px,8
 .yt iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
 .yt p{position:absolute;inset:0;display:grid;place-items:center;font-size:13px;color:#888;padding:20px}
 
-.env{position:relative;width:min(310px,86vw);aspect-ratio:3/2;margin:30px auto 0;display:block;perspective:900px}
+.env{position:relative;width:min(310px,86vw);aspect-ratio:3/2;margin:135px auto 0;display:block;perspective:900px}
 .env>span{position:absolute;inset:0;border-radius:8px}
 .e-back{background:#f3e2d3;box-shadow:0 22px 50px rgba(0,0,0,.5)}
 .e-paper{inset:8px 14px auto!important;height:85%;background:#fffaf4;transition:transform .8s .5s;z-index:1}
@@ -207,12 +208,12 @@ h2{font-family:"Cormorant Garamond",serif;font-weight:600;font-size:clamp(30px,8
 
   <section class="final reveal">
     <p class="eyebrow">Y esto apenas empieza</p>
-    <h2 id="finalT"></h2>
+    <h2 id="finalT" style="font-style:italic"></h2>
     <div class="stack" id="stack"></div>
     <p class="thanks" id="thanks"></p>
     <button class="again" id="again">↺ Volver a vivirlo</button>
   </section>
-  <p class="note">Demo con fotos y textos de ejemplo</p>
+  <p class="note">Hecho con amor para Sophia · 15 de diciembre</p>
 </main>
 
 <canvas id="fx"></canvas>
@@ -223,25 +224,27 @@ h2{font-family:"Cormorant Garamond",serif;font-weight:600;font-size:clamp(30px,8
 const C = {
   ella: "Sophia de mi vida", corto: "Sophia", el: "Efrén",
   fecha: "15 de diciembre",
-  juntosDesde: "2024-04-02",
+  juntosDesde: "2025-04-02",
   historia: [
-    ["Julio 2023", "Nos conocimos", "El día que empezó todo, sin saber todo lo que venía."],
-    ["2 de abril de 2024", "Nos hicimos novios", "Te dije que sí a ti, y tú me dijiste que sí a mí."],
-    ["28 de noviembre de 2026", "Volvimos a elegirnos", "Porque hay amores que, aunque se pierdan un momento, siempre encuentran el camino de regreso. Y esta vez, con más ganas que nunca."]
+    ["Julio 2023", "Cuando éramos súper amigos", "Sin saberlo, ya eras mi persona favorita.", "fotos/amigos.jpg"],
+    ["2 de abril de 2025", "Nuestro primer sí", "El día que nuestras manos decidieron no soltarse.", "fotos/manos.jpg", "60% 85%"],
+    ["28 de noviembre de 2026", "Volvimos a elegirnos", "Porque hay amores que, aunque se pierdan un momento, siempre encuentran el camino de regreso. Y esta vez, con más ganas que nunca.", "fotos/rosas.jpg"]
   ],
   titulo: "Feliz cumpleaños a mi persona favorita",
   frases: ["Toca el corazón","Otra vez…","Algo se está encendiendo","Sigue, no pares","Un poquito más","Ya casi…","Pide un deseo ✨"],
-  fotos: [],                         /* "fotos/1.jpg", "fotos/2.mp4"… vacío = ilustraciones de ejemplo */
-  cancion: { titulo: "Perfect", artista: "Ed Sheeran", youtube: "2Vv-BfVoq4g" },
+  fotos: ["fotos/flores.jpg", "fotos/juntos.jpg", "fotos/sophia.jpg", "fotos/ascensor.jpg", "fotos/amigos.jpg"],
+  fotoFinal: "fotos/beso.jpg",
+  cancion: { titulo: "Enamorarte mil veces", artista: "Fonseca y Manuel Medrano", youtube: "zFbw94onYbM" },
   carta: [
-    "Hay personas que llegan sin avisar y, sin pedir permiso, lo cambian todo. Tú eres esa persona para mí.",
-    "Gracias por tu risa, por tu paciencia y por hacer que cualquier lugar se sienta como casa.",
-    "Hoy celebro que existes, y que de todas las historias posibles me tocó la más bonita: la nuestra.",
-    "Que este nuevo año te devuelva aunque sea un poquito de toda la luz que tú le das a mi vida."
+    "Hoy es tu día, y no se me ocurre mejor regalo que recordarte todo lo que significas para mí.",
+    "Fuiste mi amiga antes que mi amor, y quizá por eso te conozco el alma: tu risa, tus locuras y esa forma tan tuya de hacerme sentir en casa.",
+    "Hemos aprendido que el amor no es no caerse nunca, sino elegirse otra vez. Y yo te elegiría mil veces más.",
+    "Gracias por volver a creer en nosotros. Prometo cuidarte, hacerte reír y celebrar contigo cada cumpleaños que la vida nos regale.",
+    "Feliz cumpleaños, mi amor."
   ],
-  firma: "Tuyo, siempre",
-  final: "Por muchos cumpleaños más juntos",
-  pie: "Gracias por compartir tu vida conmigo"
+  firma: "Tuyo, Efrén",
+  final: "Que Dios me permita compartir la vida junto a ti muchos años más",
+  pie: "Te amo, Sophia de mi vida"
 };
 /* ========================================================================== */
 
@@ -277,7 +280,7 @@ $("iFrom").textContent = "con amor, " + C.el;
 $("date").textContent = C.fecha;
 $("title").textContent = C.titulo;
 $("hName").textContent = C.ella;
-$("tl").innerHTML = C.historia.map(([d,t,x]) => `<li><time>${esc(d)}</time><b>${esc(t)}</b><p>${esc(x)}</p></li>`).join("");
+$("tl").innerHTML = C.historia.map(([d,t,x,f,pos]) => `<li><time>${esc(d)}</time><b>${esc(t)}</b>${f?`<img class="tlpic" src="${esc(f)}" alt="" loading="lazy"${pos?` style="object-position:${esc(pos)}"`:""}>`:""}<p>${esc(x)}</p></li>`).join("");
 $("sT").textContent = C.cancion.titulo;
 $("sA").textContent = C.cancion.artista;
 $("ini").textContent = C.corto[0];
@@ -287,7 +290,8 @@ $("yt").insertAdjacentHTML("beforeend", `<iframe src="https://www.youtube-nocook
 $("paper").innerHTML = `<p class="to" style="opacity:1;transform:none">${esc(C.ella)},</p>` + C.carta.map(p => `<p>${esc(p)}</p>`).join("") + `<p class="sign" style="opacity:1;transform:none">${esc(C.firma)}</p>`;
 $("slides").innerHTML = list.map((s, i) => `<div class="slide${i ? "" : " on"}">${media(s, i)}</div>`).join("");
 $("dots").innerHTML = list.map((_, i) => `<i class="${i ? "" : "on"}"></i>`).join("");
-$("stack").innerHTML = [2,1,0].map(k => { const i = k % list.length; return `<figure class="pol"><div class="pic">${media(list[i], i)}</div>${k===0?`<figcaption>${esc(C.el)} &amp; ${esc(C.corto)}</figcaption>`:""}</figure>`; }).join("");
+const pols = [list[2 % list.length], list[1 % list.length], C.fotoFinal || list[0]];
+$("stack").innerHTML = pols.map((src, k) => `<figure class="pol"><div class="pic">${media(src, k)}</div>${k===2?`<figcaption>${esc(C.el)} &amp; ${esc(C.corto)}</figcaption>`:""}</figure>`).join("");
 
 /* Velas sobre el pastel */
 $("cands").innerHTML = Array.from({length: N}, (_, i) => {
