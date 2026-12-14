@@ -303,11 +303,34 @@ $("stack").innerHTML = pols.map((src, k) => `<figure class="pol"><div class="pic
 
 /* ---------- Sonidos (generados en el navegador, sin archivos) ---------- */
 let AC = null, muted = false, master = null;
+/* Audio silencioso en bucle: en iPhone hace que los sonidos suenen aunque esté en modo silencio */
+function silentWav() {
+  const n = 8000, b = new ArrayBuffer(44 + n), v = new DataView(b), w = (o, t) => [...t].forEach((c, i) => v.setUint8(o + i, c.charCodeAt(0)));
+  w(0, "RIFF"); v.setUint32(4, 36 + n, true); w(8, "WAVE"); w(12, "fmt "); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true);
+  v.setUint32(24, 8000, true); v.setUint32(28, 8000, true); v.setUint16(32, 1, true); v.setUint16(34, 8, true); w(36, "data"); v.setUint32(40, n, true);
+  for (let i = 0; i < n; i++) v.setUint8(44 + i, 128);
+  return URL.createObjectURL(new Blob([b], {type: "audio/wav"}));
+}
+let keep = null;
 function ac() {
-  if (!AC) { try { AC = new (window.AudioContext || window.webkitAudioContext)(); master = AC.createGain(); master.gain.value = .55; master.connect(AC.destination); } catch (e) { return null; } }
-  if (AC.state === "suspended") AC.resume();
+  if (!AC) {
+    try {
+      if (navigator.audioSession) navigator.audioSession.type = "playback";
+      AC = new (window.AudioContext || window.webkitAudioContext)();
+      master = AC.createGain(); master.gain.value = .85; master.connect(AC.destination);
+    } catch (e) { return null; }
+  }
+  if (AC.state !== "running") AC.resume().catch(() => {});
   return AC;
 }
+/* Desbloquear el audio con el primer toque en cualquier parte */
+function unlock() {
+  const a = ac(); if (!a) return;
+  try { const src = a.createBufferSource(); src.buffer = a.createBuffer(1, 1, 22050); src.connect(a.destination); src.start(0); } catch (e) {}
+  if (!keep) { try { keep = new Audio(silentWav()); keep.loop = true; keep.setAttribute("playsinline", ""); keep.play().catch(() => {}); } catch (e) {} }
+}
+["pointerdown", "touchstart", "touchend", "click"].forEach(ev => addEventListener(ev, unlock, {capture: true, passive: true}));
+document.addEventListener("visibilitychange", () => { if (!document.hidden && AC) AC.resume().catch(() => {}); });
 function bell(f, t = 0, dur = 1.6, vol = .22) {
   const a = ac(); if (!a || muted) return;
   const t0 = a.currentTime + t;
