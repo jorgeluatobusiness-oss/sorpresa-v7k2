@@ -141,6 +141,20 @@ h2{font-family:"Cormorant Garamond",serif;font-weight:600;font-size:clamp(30px,8
 .thanks{font-family:"Cormorant Garamond",serif;font-style:italic;font-size:23px;color:var(--rose)}
 .again{margin-top:26px;padding:13px 26px;min-height:48px;border-radius:999px;border:1px solid rgba(242,181,196,.45);color:var(--cream);font-size:15px}
 .note{font-size:13px;color:var(--mut);opacity:.6;padding:0 0 30px;text-align:center}
+#next{position:fixed;right:14px;bottom:calc(max(16px,env(safe-area-inset-bottom)) + 68px);z-index:24;display:flex;align-items:center;gap:8px;height:48px;padding:0 14px;border-radius:999px;
+  background:var(--rose);color:#2a0b1b;font-weight:500;font-size:14px;box-shadow:0 10px 30px rgba(0,0,0,.45);opacity:0;transform:translateY(20px);pointer-events:none;transition:opacity .4s,transform .4s}
+#next.show{opacity:1;transform:none;pointer-events:auto}
+#next svg{width:18px;height:18px;animation:bob 1.3s ease-in-out infinite}
+#next span{max-width:0;overflow:hidden;white-space:nowrap;transition:max-width .5s}
+#next.nudge span{max-width:200px}
+#next.nudge{animation:nudge 1.6s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(4px)}}
+@keyframes nudge{0%,100%{transform:none}50%{transform:translateY(-6px)}}
+.cue{display:flex;flex-direction:column;align-items:center;gap:2px;margin:26px auto 0;font-size:14px;color:var(--mut);opacity:.85}
+.cue svg{width:22px;height:22px;animation:bob 1.3s ease-in-out infinite}
+.seal{animation:sealp 2s ease-in-out infinite}
+.env.open .seal{animation:none}
+@keyframes sealp{0%,100%{box-shadow:0 5px 12px rgba(0,0,0,.45),0 0 0 0 rgba(242,138,165,.55)}50%{box-shadow:0 5px 12px rgba(0,0,0,.45),0 0 0 14px rgba(242,138,165,0)}}
 #fx{position:fixed;inset:0;pointer-events:none;z-index:20}
 #snd{position:fixed;top:max(14px,env(safe-area-inset-top));right:14px;z-index:30;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;
   background:rgba(26,8,18,.55);border:1px solid rgba(242,181,196,.3);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
@@ -198,18 +212,21 @@ h2{font-family:"Cormorant Garamond",serif;font-weight:600;font-size:clamp(30px,8
       <div class="yt" id="yt"><p>Cargando nuestra canción…</p><div id="ytp"></div></div>
       <p class="tapsong" id="tapSong">Toca el video para escuchar nuestra canción</p>
     </div>
+    <div class="cue" aria-hidden="true">Sigue bajando<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 9l6 6 6-6"/></svg></div>
   </section>
 
   <section class="reveal">
     <p class="eyebrow">Desde que somos novios</p>
     <h2>Y cada segundo ha valido la pena</h2>
     <div class="counter" id="counter"></div>
+    <div class="cue" aria-hidden="true">Sigue bajando<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 9l6 6 6-6"/></svg></div>
   </section>
 
   <section class="reveal">
     <p class="eyebrow">Nuestra historia</p>
     <h2>Tres fechas que lo cambiaron todo</h2>
     <ol class="tl" id="tl"></ol>
+    <div class="cue" aria-hidden="true">Sigue bajando<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 9l6 6 6-6"/></svg></div>
   </section>
 
   <section class="reveal">
@@ -234,6 +251,7 @@ h2{font-family:"Cormorant Garamond",serif;font-weight:600;font-size:clamp(30px,8
 </main>
 
 <canvas id="fx"></canvas>
+<button id="next" aria-label="Ir a lo siguiente"><span id="nextT">Sigue bajando, hay más</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></button>
 <div id="pill" aria-live="polite"><span class="eq"><i></i><i></i><i></i></span><span id="pillT"></span>
   <button id="pillB" aria-label="Pausar o reproducir la canción"><svg class="pp" viewBox="0 0 24 24"><path id="ppath" fill="currentColor" d="M7 4v16l13-8z"/></svg></button></div>
 <button id="snd" aria-label="Sonido activado (toca para silenciar)">
@@ -448,9 +466,30 @@ function openPage() {
   $("page").removeAttribute("aria-hidden");
   burst(180); sfx.magic();
   setTimeout(() => $("pill").classList.add("show"), 1500);
+  setTimeout(() => { opened = true; updNext(); $("next").classList.add("nudge"); }, 2200);
   document.querySelectorAll(".reveal").forEach(el => io.observe(el));
 }
 const io = new IntersectionObserver(es => es.forEach(e => e.isIntersecting && e.target.classList.add("in")), {threshold: .12});
+
+
+/* Guía para seguir bajando */
+const secs = [...document.querySelectorAll("main section")];
+let idle = 0, opened = false;
+function nextSec() { return secs.find(x => x.getBoundingClientRect().top > innerHeight * .55); }
+function updNext() {
+  if (!opened) return;
+  const n = nextSec(), atEnd = innerHeight + scrollY >= document.body.scrollHeight - 40;
+  $("next").classList.toggle("show", !!n && !atEnd);
+  const env = $("env"), r = env.getBoundingClientRect();
+  if (!env.classList.contains("open") && r.top < innerHeight * .8 && r.bottom > 0) { $("nextT").textContent = "Toca el sello de la carta"; }
+  else $("nextT").textContent = n === secs[secs.length - 1] ? "Falta lo más bonito" : "Sigue bajando, hay más";
+}
+addEventListener("scroll", () => { idle = 0; $("next").classList.remove("nudge"); updNext(); }, {passive: true});
+setInterval(() => { if (!opened) return; idle += 1; if (idle >= 4) $("next").classList.add("nudge"); }, 1000);
+$("next").addEventListener("click", () => {
+  const n = nextSec(); if (!n) return;
+  scrollTo({top: scrollY + n.getBoundingClientRect().top - 20, behavior: "smooth"});
+});
 
 /* Carrusel con fundido + deslizar */
 const slides = [...$("slides").children], dots = [...$("dots").children];
@@ -484,13 +523,14 @@ $("env").addEventListener("click", () => {
   sfx.paper();
   setTimeout(() => {
     $("letter").classList.add("show"); burst(110, .55); sfx.letter();
+    setTimeout(() => $("paper").scrollIntoView({behavior: "smooth", block: "start"}), 700);
     [...$("paper").querySelectorAll("p")].forEach((p, i) => setTimeout(() => { p.classList.add("in"); sfx.ting(); }, 500 + i * 650));
   }, 900);
 });
 
 /* Repetir */
 $("again").addEventListener("click", () => {
-  sfx.back();
+  sfx.back(); opened = false; $("next").classList.remove("show");
   taps = 0; cands.forEach(c => c.classList.remove("on"));
   $("msg").textContent = C.frases[0]; $("intro").style.setProperty("--g", 0);
   $("env").classList.remove("open"); $("letter").classList.remove("show");
